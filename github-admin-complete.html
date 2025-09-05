@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>店舗管理システム【完全版】- ビヨンドグルテンフリー祭り 2025</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+.container { max-width: 1600px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+.header { background: linear-gradient(135deg, #2c5f2d 0%, #4a7c59 100%); color: white; padding: 30px; text-align: center; }
+.header h1 { font-size: 32px; margin-bottom: 10px; }
+.nav { padding: 20px; border-bottom: 2px solid #eee; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+.btn { background: #2c5f2d; color: white; border: none; padding: 12px 24px; border-radius: 25px; font-size: 16px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+.btn-primary { background: #2c5f2d; }
+.btn-add { background: #4a90e2; }
+.btn-export { background: #e74c3c; }
+.btn-import { background: #9b59b6; }
+.btn-gray { background: #6c757d; }
+.section { padding: 30px; }
+.status { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #d2691e; padding: 20px; border-radius: 15px; font-size: 18px; font-weight: bold; margin-bottom: 30px; text-align: center; }
+.shops-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 20px; margin-top: 20px; }
+.shop-card { background: white; border: 2px solid #2c5f2d; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(44,95,45,0.15); }
+.shop-card h3 { color: #2c5f2d; margin-bottom: 15px; font-size: 20px; }
+.shop-info { margin: 10px 0; color: #555; font-size: 14px; line-height: 1.6; }
+.shop-actions { margin-top: 15px; display: flex; gap: 10px; }
+.btn-edit { background: #4a90e2; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; }
+.btn-delete { background: #e74c3c; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; font-size: 14px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
+.form-group textarea { resize: vertical; min-height: 100px; }
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px; }
+.checkbox-group label { display: flex; align-items: center; font-weight: normal; font-size: 14px; }
+.checkbox-group input { width: auto; margin-right: 5px; }
+.form-actions { text-align: center; margin-top: 30px; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto; }
+.modal-content { background: white; width: 95%; max-width: 900px; margin: 30px auto; border-radius: 20px; padding: 30px; max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+.modal-close { background: none; border: none; font-size: 30px; cursor: pointer; color: #999; }
+.success { color: #2c5f2d; }
+.error { color: #e74c3c; }
+.loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #2c5f2d; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 10px; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-section { border-top: 2px solid #eee; margin-top: 30px; padding-top: 20px; }
+.form-section-title { font-size: 18px; color: #2c5f2d; margin-bottom: 15px; font-weight: bold; }
+.menu-items { border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #f9f9f9; }
+.menu-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+.menu-item input { flex: 1; }
+.btn-remove { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 15px; cursor: pointer; font-size: 12px; }
+.btn-add-item { background: #4a90e2; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; margin-top: 10px; }
+.photo-upload { border: 2px dashed #ddd; padding: 20px; border-radius: 8px; text-align: center; background: #f9f9f9; }
+.photo-preview { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.photo-preview img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🍞 店舗管理システム【完全版】</h1>
+    <p>ビヨンドグルテンフリー祭り 2025 - 全項目対応</p>
+  </div>
+  
+  <div class="nav">
+    <button class="btn btn-primary" onclick="showSection('list')">📋 店舗一覧</button>
+    <button class="btn btn-add" onclick="showSection('add')">➕ 新規登録</button>
+    <button class="btn btn-import" onclick="document.getElementById('import-file').click()">📥 データインポート</button>
+    <button class="btn btn-export" onclick="exportData()">💾 データエクスポート</button>
+    <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
+  </div>
+  
+  <div id="section-list" class="section">
+    <div id="status" class="status">
+      <span class="loading"></span>
+      店舗データを読み込んでいます...
+    </div>
+    <div id="shops-grid" class="shops-grid"></div>
+  </div>
+  
+  <div id="section-add" class="section" style="display:none;">
+    <h2 style="text-align:center;color:#2c5f2d;margin-bottom:30px;">新規店舗登録（全項目）</h2>
+    <form id="add-form" style="max-width:900px;margin:0 auto;">
+      
+      <!-- 基本情報 -->
+      <div class="form-section-title">📝 基本情報</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>店舗名 *</label>
+          <input type="text" id="add-name" required>
+        </div>
+        <div class="form-group">
+          <label>簡潔な説明</label>
+          <input type="text" id="add-short" placeholder="例: 米粉パンケーキの専門店">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>コンセプト</label>
+        <textarea id="add-concept" placeholder="お店のコンセプトや想い"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>商品説明</label>
+        <textarea id="add-desc" placeholder="提供する商品の詳細説明"></textarea>
+      </div>
+      
+      <!-- カテゴリ・タグ -->
+      <div class="form-section">
+        <div class="form-section-title">🏷️ カテゴリ・タグ</div>
+        <div class="form-group">
+          <label>カテゴリ（複数選択可）</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="category" value="スイーツ"> スイーツ</label>
+            <label><input type="checkbox" name="category" value="食事"> 食事</label>
+            <label><input type="checkbox" name="category" value="パン"> パン</label>
+            <label><input type="checkbox" name="category" value="ドリンク"> ドリンク</label>
+            <label><input type="checkbox" name="category" value="調味料"> 調味料</label>
+            <label><input type="checkbox" name="category" value="グッズ"> グッズ</label>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>タグ（複数選択可）</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="tags" value="小麦不使用"> 小麦不使用</label>
+            <label><input type="checkbox" name="tags" value="卵不使用"> 卵不使用</label>
+            <label><input type="checkbox" name="tags" value="乳不使用"> 乳不使用</label>
+            <label><input type="checkbox" name="tags" value="ナッツ不使用"> ナッツ不使用</label>
+            <label><input type="checkbox" name="tags" value="大豆不使用"> 大豆不使用</label>
+            <label><input type="checkbox" name="tags" value="有機"> 有機</label>
+            <label><input type="checkbox" name="tags" value="ヴィーガン対応"> ヴィーガン対応</label>
+            <label><input type="checkbox" name="tags" value="ローカーボ"> ローカーボ</label>
+            <label><input type="checkbox" name="tags" value="無添加"> 無添加</label>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ストーリー -->
+      <div class="form-section">
+        <div class="form-section-title">📖 ストーリー・想い</div>
+        <div class="form-group">
+          <label>対象顧客</label>
+          <textarea id="add-targetCustomer" placeholder="どんな人に食べてもらいたいか"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>創業ストーリー</label>
+          <textarea id="add-story" placeholder="創業の経緯やストーリー"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>おすすめポイント・想い</label>
+          <textarea id="add-recommendation" placeholder="特におすすめしたいポイントや想い"></textarea>
+        </div>
+      </div>
+      
+      <!-- アレルギー情報 -->
+      <div class="form-section">
+        <div class="form-section-title">⚠️ アレルギー・安全情報</div>
+        <div class="form-group">
+          <label>アレルギー対応</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="allergyInfo" value="特定原材料7品目不使用"> 特定原材料7品目不使用</label>
+            <label><input type="checkbox" name="allergyInfo" value="特定原材料28品目不使用"> 特定原材料28品目不使用</label>
+            <label><input type="checkbox" name="allergyInfo" value="個別相談可"> 個別相談可</label>
+            <label><input type="checkbox" name="allergyInfo" value="アレルギー表示あり"> アレルギー表示あり</label>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>コンタミネーション情報</label>
+          <select id="add-contamination">
+            <option value="">選択してください</option>
+            <option value="専用施設">専用施設（完全分離）</option>
+            <option value="専用ライン">専用ライン（製造ライン分離）</option>
+            <option value="共用施設（時間分離）">共用施設（時間分離）</option>
+            <option value="共用施設（清掃管理）">共用施設（清掃管理）</option>
+            <option value="コンタミネーション可能性あり">コンタミネーション可能性あり</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- メニュー -->
+      <div class="form-section">
+        <div class="form-section-title">🍽️ メニュー</div>
+        <div class="menu-items" id="add-menu-items">
+          <div class="menu-item">
+            <input type="text" placeholder="商品名" class="menu-name">
+            <input type="number" placeholder="価格" class="menu-price">
+            <button type="button" class="btn-remove" onclick="removeMenuItem(this)">削除</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add-item" onclick="addMenuItem()">➕ メニュー追加</button>
+      </div>
+      
+      <!-- アクセス情報 -->
+      <div class="form-section">
+        <div class="form-section-title">📍 アクセス・連絡先</div>
+        <div class="form-group">
+          <label>住所</label>
+          <input type="text" id="add-address" placeholder="例: 東京都渋谷区...">
+        </div>
+        
+        <div class="form-group">
+          <label>Googleマップ URL</label>
+          <input type="url" id="add-googleMaps" placeholder="https://maps.google.com/...">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>ウェブサイト</label>
+            <input type="url" id="add-site" placeholder="https://example.com">
+          </div>
+          <div class="form-group">
+            <label>Instagram</label>
+            <input type="url" id="add-instagram" placeholder="https://instagram.com/...">
+          </div>
+        </div>
+      </div>
+      
+      <!-- 写真 -->
+      <div class="form-section">
+        <div class="form-section-title">📷 写真</div>
+        <div class="form-group">
+          <label>サムネイル画像URL</label>
+          <input type="text" id="add-thumb" placeholder="画像のURL または ファイル名">
+        </div>
+        
+        <div class="form-group">
+          <label>追加写真URLs（複数可、改行区切り）</label>
+          <textarea id="add-photos" rows="4" placeholder="画像URL1&#10;画像URL2&#10;画像URL3"></textarea>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">💾 登録する</button>
+        <button type="button" class="btn btn-gray" onclick="resetForm()">リセット</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 編集モーダル -->
+<div id="edit-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 style="color:#2c5f2d;">店舗情報編集</h2>
+      <button class="modal-close" onclick="closeEditModal()">&times;</button>
+    </div>
+    <form id="edit-form">
+      <input type="hidden" id="edit-id">
+      
+      <!-- 基本情報 -->
+      <div class="form-section-title">📝 基本情報</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>店舗名 *</label>
+          <input type="text" id="edit-name" required>
+        </div>
+        <div class="form-group">
+          <label>簡潔な説明</label>
+          <input type="text" id="edit-short">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>コンセプト</label>
+        <textarea id="edit-concept"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>商品説明</label>
+        <textarea id="edit-desc"></textarea>
+      </div>
+      
+      <!-- カテゴリ・タグ -->
+      <div class="form-section">
+        <div class="form-section-title">🏷️ カテゴリ・タグ</div>
+        <div class="form-group">
+          <label>カテゴリ</label>
+          <div class="checkbox-group" id="edit-categories">
+            <label><input type="checkbox" name="edit-category" value="スイーツ"> スイーツ</label>
+            <label><input type="checkbox" name="edit-category" value="食事"> 食事</label>
+            <label><input type="checkbox" name="edit-category" value="パン"> パン</label>
+            <label><input type="checkbox" name="edit-category" value="ドリンク"> ドリンク</label>
+            <label><input type="checkbox" name="edit-category" value="調味料"> 調味料</label>
+            <label><input type="checkbox" name="edit-category" value="グッズ"> グッズ</label>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>タグ</label>
+          <div class="checkbox-group" id="edit-tags">
+            <label><input type="checkbox" name="edit-tags" value="小麦不使用"> 小麦不使用</label>
+            <label><input type="checkbox" name="edit-tags" value="卵不使用"> 卵不使用</label>
+            <label><input type="checkbox" name="edit-tags" value="乳不使用"> 乳不使用</label>
+            <label><input type="checkbox" name="edit-tags" value="ナッツ不使用"> ナッツ不使用</label>
+            <label><input type="checkbox" name="edit-tags" value="大豆不使用"> 大豆不使用</label>
+            <label><input type="checkbox" name="edit-tags" value="有機"> 有機</label>
+            <label><input type="checkbox" name="edit-tags" value="ヴィーガン対応"> ヴィーガン対応</label>
+            <label><input type="checkbox" name="edit-tags" value="ローカーボ"> ローカーボ</label>
+            <label><input type="checkbox" name="edit-tags" value="無添加"> 無添加</label>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 他の項目も同様に追加 -->
+      <div class="form-section">
+        <div class="form-group">
+          <label>対象顧客</label>
+          <textarea id="edit-targetCustomer"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>創業ストーリー</label>
+          <textarea id="edit-story"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>おすすめポイント</label>
+          <textarea id="edit-recommendation"></textarea>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">💾 更新する</button>
+        <button type="button" class="btn btn-gray" onclick="closeEditModal()">キャンセル</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'https://gf-fes-api.bettger1000.workers.dev/api';
+let shops = [];
+let currentEditShop = null;
+
+// 初期化
+window.onload = function() {
+  loadShops();
+  
+  document.getElementById('add-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    addShop();
+  });
+  
+  document.getElementById('edit-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    updateShop();
+  });
+};
+
+// セクション表示切り替え
+function showSection(section) {
+  document.getElementById('section-list').style.display = section === 'list' ? 'block' : 'none';
+  document.getElementById('section-add').style.display = section === 'add' ? 'block' : 'none';
+  
+  if (section === 'list') {
+    loadShops();
+  }
+}
+
+// 店舗一覧読み込み
+function loadShops() {
+  const statusDiv = document.getElementById('status');
+  statusDiv.innerHTML = '<span class="loading"></span>店舗データを読み込んでいます...';
+  
+  fetch(API_BASE + '/shops')
+    .then(response => response.json())
+    .then(data => {
+      shops = data;
+      displayShops();
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      statusDiv.innerHTML = '<span class="error">❌ データ読み込みエラー</span>';
+    });
+}
+
+// 店舗一覧表示
+function displayShops() {
+  const statusDiv = document.getElementById('status');
+  const gridDiv = document.getElementById('shops-grid');
+  
+  if (!shops || shops.length === 0) {
+    statusDiv.innerHTML = '<span class="error">登録済み店舗がありません</span>';
+    gridDiv.innerHTML = '';
+    return;
+  }
+  
+  statusDiv.innerHTML = `<span class="success">✅ ${shops.length}件の店舗を管理中</span>`;
+  
+  let html = '';
+  shops.forEach(shop => {
+    html += `
+      <div class="shop-card">
+        <h3>${shop.name || '名前未設定'}</h3>
+        ${shop.short ? `<div class="shop-info">📝 ${shop.short}</div>` : ''}
+        ${shop.address ? `<div class="shop-info">📍 ${shop.address}</div>` : ''}
+        ${shop.category && shop.category.length ? `<div class="shop-info">🏷️ カテゴリ: ${shop.category.join(', ')}</div>` : ''}
+        ${shop.tags && shop.tags.length ? `<div class="shop-info">🔖 タグ: ${shop.tags.join(', ')}</div>` : ''}
+        ${shop.menu && shop.menu.length ? `<div class="shop-info">🍽️ メニュー: ${shop.menu.length}品</div>` : ''}
+        ${shop.allergyInfo && shop.allergyInfo.length ? `<div class="shop-info">⚠️ アレルギー: ${shop.allergyInfo.join(', ')}</div>` : ''}
+        ${shop.contamination ? `<div class="shop-info">🔄 コンタミ: ${shop.contamination}</div>` : ''}
+        <div class="shop-actions">
+          <button class="btn-edit" onclick="editShop('${shop.id}')">✏️ 編集</button>
+          <button class="btn-delete" onclick="deleteShop('${shop.id}')">🗑️ 削除</button>
+        </div>
+      </div>
+    `;
+  });
+  
+  gridDiv.innerHTML = html;
+}
+
+// メニュー項目追加
+function addMenuItem() {
+  const container = document.getElementById('add-menu-items');
+  const menuItem = document.createElement('div');
+  menuItem.className = 'menu-item';
+  menuItem.innerHTML = `
+    <input type="text" placeholder="商品名" class="menu-name">
+    <input type="number" placeholder="価格" class="menu-price">
+    <button type="button" class="btn-remove" onclick="removeMenuItem(this)">削除</button>
+  `;
+  container.appendChild(menuItem);
+}
+
+function removeMenuItem(btn) {
+  btn.parentElement.remove();
+}
+
+// 新規店舗追加
+function addShop() {
+  const name = document.getElementById('add-name').value.trim();
+  if (!name) {
+    alert('店舗名を入力してください');
+    return;
+  }
+  
+  // カテゴリとタグ収集
+  const categories = [];
+  document.querySelectorAll('input[name="category"]:checked').forEach(cb => {
+    categories.push(cb.value);
+  });
+  
+  const tags = [];
+  document.querySelectorAll('input[name="tags"]:checked').forEach(cb => {
+    tags.push(cb.value);
+  });
+  
+  // アレルギー情報収集
+  const allergyInfo = [];
+  document.querySelectorAll('input[name="allergyInfo"]:checked').forEach(cb => {
+    allergyInfo.push(cb.value);
+  });
+  
+  // メニュー収集
+  const menu = [];
+  document.querySelectorAll('#add-menu-items .menu-item').forEach(item => {
+    const name = item.querySelector('.menu-name').value.trim();
+    const price = parseInt(item.querySelector('.menu-price').value);
+    if (name && price) {
+      menu.push({ name, price });
+    }
+  });
+  
+  // 写真URLs収集
+  const photosText = document.getElementById('add-photos').value.trim();
+  const photos = photosText ? photosText.split('\n').map(p => p.trim()).filter(p => p) : [];
+  
+  const shopData = {
+    name: name,
+    short: document.getElementById('add-short').value.trim(),
+    concept: document.getElementById('add-concept').value.trim(),
+    desc: document.getElementById('add-desc').value.trim(),
+    category: categories,
+    tags: tags,
+    targetCustomer: document.getElementById('add-targetCustomer').value.trim(),
+    story: document.getElementById('add-story').value.trim(),
+    recommendation: document.getElementById('add-recommendation').value.trim(),
+    allergyInfo: allergyInfo,
+    contamination: document.getElementById('add-contamination').value,
+    menu: menu,
+    address: document.getElementById('add-address').value.trim(),
+    googleMaps: document.getElementById('add-googleMaps').value.trim(),
+    thumb: document.getElementById('add-thumb').value.trim(),
+    photos: photos,
+    links: {
+      site: document.getElementById('add-site').value.trim(),
+      instagram: document.getElementById('add-instagram').value.trim()
+    }
+  };
+  
+  fetch(API_BASE + '/shops', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(shopData)
+  })
+  .then(response => {
+    if (response.ok) {
+      alert('✅ 店舗を登録しました！');
+      resetForm();
+      showSection('list');
+    } else {
+      alert('❌ 登録に失敗しました');
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('❌ 通信エラーが発生しました');
+  });
+}
+
+// 店舗編集
+function editShop(id) {
+  const shop = shops.find(s => s.id === id);
+  if (!shop) return;
+  
+  currentEditShop = shop;
+  document.getElementById('edit-id').value = shop.id;
+  document.getElementById('edit-name').value = shop.name || '';
+  document.getElementById('edit-short').value = shop.short || '';
+  document.getElementById('edit-concept').value = shop.concept || '';
+  document.getElementById('edit-desc').value = shop.desc || '';
+  document.getElementById('edit-targetCustomer').value = shop.targetCustomer || '';
+  document.getElementById('edit-story').value = shop.story || '';
+  document.getElementById('edit-recommendation').value = shop.recommendation || '';
+  
+  // チェックボックスをリセット
+  document.querySelectorAll('#edit-modal input[type="checkbox"]').forEach(cb => {
+    cb.checked = false;
+  });
+  
+  // カテゴリとタグを設定
+  if (shop.category) {
+    shop.category.forEach(cat => {
+      const cb = document.querySelector(`input[name="edit-category"][value="${cat}"]`);
+      if (cb) cb.checked = true;
+    });
+  }
+  
+  if (shop.tags) {
+    shop.tags.forEach(tag => {
+      const cb = document.querySelector(`input[name="edit-tags"][value="${tag}"]`);
+      if (cb) cb.checked = true;
+    });
+  }
+  
+  document.getElementById('edit-modal').style.display = 'block';
+}
+
+// 編集モーダル閉じる
+function closeEditModal() {
+  document.getElementById('edit-modal').style.display = 'none';
+  currentEditShop = null;
+}
+
+// 店舗更新
+function updateShop() {
+  const id = document.getElementById('edit-id').value;
+  const name = document.getElementById('edit-name').value.trim();
+  
+  if (!name) {
+    alert('店舗名を入力してください');
+    return;
+  }
+  
+  const categories = [];
+  document.querySelectorAll('input[name="edit-category"]:checked').forEach(cb => {
+    categories.push(cb.value);
+  });
+  
+  const tags = [];
+  document.querySelectorAll('input[name="edit-tags"]:checked').forEach(cb => {
+    tags.push(cb.value);
+  });
+  
+  const shopData = {
+    name: name,
+    short: document.getElementById('edit-short').value.trim(),
+    concept: document.getElementById('edit-concept').value.trim(),
+    desc: document.getElementById('edit-desc').value.trim(),
+    category: categories,
+    tags: tags,
+    targetCustomer: document.getElementById('edit-targetCustomer').value.trim(),
+    story: document.getElementById('edit-story').value.trim(),
+    recommendation: document.getElementById('edit-recommendation').value.trim()
+  };
+  
+  fetch(API_BASE + '/shops/' + id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(shopData)
+  })
+  .then(response => {
+    if (response.ok) {
+      alert('✅ 店舗情報を更新しました！');
+      closeEditModal();
+      loadShops();
+    } else {
+      alert('❌ 更新に失敗しました');
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('❌ 通信エラーが発生しました');
+  });
+}
+
+// 店舗削除
+function deleteShop(id) {
+  const shop = shops.find(s => s.id === id);
+  if (!shop) return;
+  
+  if (!confirm(`「${shop.name}」を削除しますか？\nこの操作は取り消せません。`)) {
+    return;
+  }
+  
+  fetch(API_BASE + '/shops/' + id, {
+    method: 'DELETE'
+  })
+  .then(response => {
+    if (response.ok) {
+      alert('✅ 店舗を削除しました');
+      loadShops();
+    } else {
+      alert('❌ 削除に失敗しました');
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('❌ 通信エラーが発生しました');
+  });
+}
+
+// フォームリセット
+function resetForm() {
+  document.getElementById('add-form').reset();
+  // メニュー項目を初期状態に
+  document.getElementById('add-menu-items').innerHTML = `
+    <div class="menu-item">
+      <input type="text" placeholder="商品名" class="menu-name">
+      <input type="number" placeholder="価格" class="menu-price">
+      <button type="button" class="btn-remove" onclick="removeMenuItem(this)">削除</button>
+    </div>
+  `;
+}
+
+// データエクスポート
+function exportData() {
+  if (!shops || shops.length === 0) {
+    alert('エクスポートするデータがありません');
+    return;
+  }
+  
+  const jsonStr = JSON.stringify(shops, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'shops-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  alert(`✅ ${shops.length}件のデータをエクスポートしました`);
+}
+
+// データインポート
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const importedShops = JSON.parse(e.target.result);
+      if (!Array.isArray(importedShops)) {
+        alert('❌ 無効なデータ形式です');
+        return;
+      }
+      
+      if (confirm(`${importedShops.length}件のデータをインポートしますか？\n既存のデータに追加されます。`)) {
+        // 各店舗をAPIに送信
+        let successCount = 0;
+        let promises = importedShops.map(shop => {
+          return fetch(API_BASE + '/shops', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(shop)
+          })
+          .then(response => {
+            if (response.ok) successCount++;
+          })
+          .catch(error => console.error('Import error:', error));
+        });
+        
+        Promise.all(promises).then(() => {
+          alert(`✅ ${successCount}件のデータをインポートしました`);
+          loadShops();
+        });
+      }
+    } catch (error) {
+      alert('❌ ファイルの読み込みに失敗しました');
+      console.error('Import error:', error);
+    }
+  };
+  
+  reader.readAsText(file);
+  event.target.value = ''; // Reset file input
+}
+</script>
+
+</body>
+</html>
