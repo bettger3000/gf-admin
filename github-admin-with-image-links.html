@@ -235,6 +235,118 @@ body { font-family: 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif; background:
   </div>
 </div>
 
+<!-- 編集モーダル -->
+<div id="edit-modal" class="modal">
+  <div class="modal-content" style="max-width:900px;">
+    <div class="modal-header">
+      <h2 style="color:#2c5f2d;">✏️ 店舗情報編集</h2>
+      <button class="modal-close" onclick="closeEditModal()">&times;</button>
+    </div>
+    
+    <div style="padding:20px;">
+      <!-- 画像クイック選択 -->
+      <div style="background:#e8f5e8;border-radius:12px;padding:20px;margin-bottom:30px;">
+        <h3 style="color:#2e7d32;margin-bottom:15px;">📷 画像クイック選択</h3>
+        <p style="color:#666;margin-bottom:15px;">画像リンク集から選択するか、下の欄に直接URLを入力してください</p>
+        <button type="button" onclick="showImageSelector('edit')" style="background:#4caf50;color:white;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;">📷 画像リンク集から選択</button>
+      </div>
+      
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+        
+        <!-- 基本情報 -->
+        <div class="form-section-title">📝 基本情報</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>店舗名 *</label>
+            <input type="text" id="edit-name" required>
+          </div>
+          <div class="form-group">
+            <label>簡潔な説明</label>
+            <input type="text" id="edit-short" placeholder="例: 米粉パンケーキの専門店">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>コンセプト</label>
+          <textarea id="edit-concept" placeholder="お店のコンセプトや想い"></textarea>
+        </div>
+        
+        <!-- カテゴリ・タグ -->
+        <div class="form-section">
+          <div class="form-section-title">🏷️ カテゴリ・タグ</div>
+          <div class="form-group">
+            <label>カテゴリ（複数選択可）</label>
+            <div class="checkbox-group" id="edit-categories">
+              <label><input type="checkbox" name="edit-category" value="スイーツ"> スイーツ</label>
+              <label><input type="checkbox" name="edit-category" value="食事"> 食事</label>
+              <label><input type="checkbox" name="edit-category" value="パン"> パン</label>
+              <label><input type="checkbox" name="edit-category" value="ドリンク"> ドリンク</label>
+              <label><input type="checkbox" name="edit-category" value="調味料"> 調味料</label>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>タグ（複数選択可）</label>
+            <div class="checkbox-group" id="edit-tags">
+              <label><input type="checkbox" name="edit-tags" value="小麦不使用"> 小麦不使用</label>
+              <label><input type="checkbox" name="edit-tags" value="卵不使用"> 卵不使用</label>
+              <label><input type="checkbox" name="edit-tags" value="乳不使用"> 乳不使用</label>
+              <label><input type="checkbox" name="edit-tags" value="ナッツ不使用"> ナッツ不使用</label>
+              <label><input type="checkbox" name="edit-tags" value="ヴィーガン対応"> ヴィーガン対応</label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 写真セクション -->
+        <div class="form-section">
+          <div class="form-section-title">📷 写真</div>
+          
+          <div class="form-group">
+            <label>サムネイル画像URL</label>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <input type="text" id="edit-thumb" placeholder="https://user-images.githubusercontent.com/..." style="flex:1;">
+              <button type="button" onclick="showImageSelector('edit-thumb')" style="background:#4caf50;color:white;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;">📷 選択</button>
+            </div>
+            <img id="edit-thumb-preview" style="max-width:200px;max-height:200px;border-radius:8px;margin-top:10px;display:none;">
+          </div>
+          
+          <div class="form-group">
+            <label>追加写真URLs（複数可、改行区切り）</label>
+            <textarea id="edit-photos" rows="4" placeholder="https://user-images.githubusercontent.com/xxx/yyy.jpg&#10;https://user-images.githubusercontent.com/xxx/zzz.jpg"></textarea>
+            <button type="button" onclick="showImageSelector('edit-photos')" style="background:#4caf50;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;margin-top:10px;">📷 複数画像を選択</button>
+          </div>
+        </div>
+        
+        <!-- アクセス情報 -->
+        <div class="form-section">
+          <div class="form-section-title">📍 基本情報</div>
+          <div class="form-group">
+            <label>住所</label>
+            <input type="text" id="edit-address" placeholder="例: 東京都渋谷区...">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>ウェブサイト</label>
+              <input type="url" id="edit-site" placeholder="https://example.com">
+            </div>
+            <div class="form-group">
+              <label>Instagram</label>
+              <input type="url" id="edit-instagram" placeholder="https://instagram.com/...">
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 更新する</button>
+          <button type="button" class="btn btn-gray" onclick="closeEditModal()">キャンセル</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- 画像選択モーダル -->
 <div id="image-selector-modal" class="modal">
   <div class="modal-content" style="max-width:1000px;">
@@ -264,6 +376,24 @@ window.onload = function() {
   document.getElementById('add-form').addEventListener('submit', function(e) {
     e.preventDefault();
     addShop();
+  });
+  
+  // 編集フォーム送信イベント
+  document.getElementById('edit-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    updateShop();
+  });
+  
+  // 編集画像URL入力時のプレビュー
+  document.getElementById('edit-thumb').addEventListener('input', function() {
+    const preview = document.getElementById('edit-thumb-preview');
+    if (this.value) {
+      preview.src = this.value;
+      preview.style.display = 'block';
+      preview.onerror = function() { this.style.display = 'none'; };
+    } else {
+      preview.style.display = 'none';
+    }
   });
   
   // 画像URL入力時のプレビュー
@@ -377,6 +507,56 @@ function copyToClipboard(text, button) {
   })();
 }
 
+// 編集モーダル表示
+function showEditModal(shop) {
+  document.getElementById('edit-id').value = shop.id;
+  document.getElementById('edit-name').value = shop.name || '';
+  document.getElementById('edit-short').value = shop.short || '';
+  document.getElementById('edit-concept').value = shop.concept || '';
+  document.getElementById('edit-address').value = shop.address || '';
+  document.getElementById('edit-thumb').value = shop.thumb || '';
+  document.getElementById('edit-photos').value = shop.photos ? shop.photos.join('\n') : '';
+  document.getElementById('edit-site').value = shop.links?.site || '';
+  document.getElementById('edit-instagram').value = shop.links?.instagram || '';
+  
+  // サムネイルプレビュー設定
+  const preview = document.getElementById('edit-thumb-preview');
+  if (shop.thumb) {
+    preview.src = shop.thumb;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+  
+  // チェックボックスをリセット
+  document.querySelectorAll('#edit-modal input[type="checkbox"]').forEach(cb => {
+    cb.checked = false;
+  });
+  
+  // カテゴリを設定
+  if (shop.category) {
+    shop.category.forEach(cat => {
+      const cb = document.querySelector(`input[name="edit-category"][value="${cat}"]`);
+      if (cb) cb.checked = true;
+    });
+  }
+  
+  // タグを設定
+  if (shop.tags) {
+    shop.tags.forEach(tag => {
+      const cb = document.querySelector(`input[name="edit-tags"][value="${tag}"]`);
+      if (cb) cb.checked = true;
+    });
+  }
+  
+  document.getElementById('edit-modal').style.display = 'block';
+}
+
+// 編集モーダルを閉じる
+function closeEditModal() {
+  document.getElementById('edit-modal').style.display = 'none';
+}
+
 // 画像選択モーダル表示
 function showImageSelector(target) {
   currentImageTarget = target;
@@ -411,6 +591,13 @@ function selectImage(url) {
     document.getElementById('thumb-preview').style.display = 'block';
   } else if (currentImageTarget === 'photos') {
     const textarea = document.getElementById('add-photos');
+    textarea.value += (textarea.value ? '\n' : '') + url;
+  } else if (currentImageTarget === 'edit-thumb') {
+    document.getElementById('edit-thumb').value = url;
+    document.getElementById('edit-thumb-preview').src = url;
+    document.getElementById('edit-thumb-preview').style.display = 'block';
+  } else if (currentImageTarget === 'edit-photos') {
+    const textarea = document.getElementById('edit-photos');
     textarea.value += (textarea.value ? '\n' : '') + url;
   }
   closeImageSelector();
@@ -539,9 +726,13 @@ function addShop() {
   });
 }
 
-// 店舗編集（簡略版）
+// 店舗編集
 function editShop(id) {
-  alert('編集機能は今後追加予定です');
+  const shop = shops.find(s => s.id === id);
+  if (!shop) return;
+  
+  // 編集モーダルを表示
+  showEditModal(shop);
 }
 
 // 店舗削除
@@ -639,6 +830,64 @@ function importData(event) {
   
   reader.readAsText(file);
   event.target.value = '';
+}
+
+// 店舗更新
+function updateShop() {
+  const id = document.getElementById('edit-id').value;
+  const name = document.getElementById('edit-name').value.trim();
+  
+  if (!name) {
+    alert('店舗名を入力してください');
+    return;
+  }
+  
+  const categories = [];
+  document.querySelectorAll('input[name="edit-category"]:checked').forEach(cb => {
+    categories.push(cb.value);
+  });
+  
+  const tags = [];
+  document.querySelectorAll('input[name="edit-tags"]:checked').forEach(cb => {
+    tags.push(cb.value);
+  });
+  
+  const photosText = document.getElementById('edit-photos').value.trim();
+  const photos = photosText ? photosText.split('\n').map(p => p.trim()).filter(p => p) : [];
+  
+  const shopData = {
+    name: name,
+    short: document.getElementById('edit-short').value.trim(),
+    concept: document.getElementById('edit-concept').value.trim(),
+    category: categories,
+    tags: tags,
+    address: document.getElementById('edit-address').value.trim(),
+    thumb: document.getElementById('edit-thumb').value.trim(),
+    photos: photos,
+    links: {
+      site: document.getElementById('edit-site').value.trim(),
+      instagram: document.getElementById('edit-instagram').value.trim()
+    }
+  };
+  
+  fetch(API_BASE + '/shops/' + id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(shopData)
+  })
+  .then(response => {
+    if (response.ok) {
+      alert('✅ 店舗情報を更新しました！');
+      closeEditModal();
+      loadShops();
+    } else {
+      alert('❌ 更新に失敗しました');
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('❌ 通信エラーが発生しました');
+  });
 }
 </script>
 
